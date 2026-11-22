@@ -4,9 +4,9 @@
 
 - I darkened muted text to `#5b706e`, which has at least 4.93:1 contrast on the paper and white surfaces.
 - I use high-contrast ink-colored keyboard focus outlines and clear focus indicators on form controls.
-- I removed the brand link's overriding accessible name so it uses its visible text as its accessible name.
+- The brand link uses its visible text as its accessible name.
 - I added explicit labels, a fieldset and legend, required fields, and associated hints to the contact form.
-- I added inline validation messages, `aria-invalid` states, and a live status message so form feedback is available to assistive technology.
+- I add validation messages to the field descriptions only when an error exists, with `aria-invalid` states and a live status message for assistive technology.
 - I state that the demo form validates input but is not connected to a message service.
 
 ## Visual design
