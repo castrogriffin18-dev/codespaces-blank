@@ -80,6 +80,26 @@
         </div>
       </section>
 
+      <section class="github-section" aria-labelledby="github-heading">
+        <div>
+          <p class="eyebrow">Live from GitHub</p>
+          <h2 id="github-heading">My public profile</h2>
+          <p class="github-description">Load profile details directly from the GitHub API.</p>
+          <button class="button-link" id="github-profile-button" type="button">Load GitHub profile</button>
+          <p class="github-status" id="github-profile-status" role="status" aria-live="polite"></p>
+        </div>
+        <article class="github-profile-card" id="github-profile-card" aria-label="GitHub profile details" hidden>
+          <img id="github-profile-avatar" class="github-avatar" alt="" width="80" height="80" />
+          <div>
+            <h3 id="github-profile-name"></h3>
+            <p id="github-profile-login"></p>
+            <p id="github-profile-repositories"></p>
+            <p id="github-profile-bio"></p>
+            <a id="github-profile-link" class="text-link">View GitHub profile</a>
+          </div>
+        </article>
+      </section>
+
       <section class="contact-section" aria-labelledby="contact-heading">
         <div class="contact-heading">
           <p class="eyebrow">Say hello</p>
@@ -137,7 +157,11 @@
       const topicInput = document.getElementById("topic-input");
       const topicList = document.getElementById("topic-list");
       const topicStatus = document.getElementById("topic-status");
+      const githubProfileButton = document.querySelector("#github-profile-button");
+      const githubProfileStatus = document.querySelector("#github-profile-status");
+      const githubProfileCard = document.querySelector("#github-profile-card");
       let noteIndex = 0;
+      let isLoadingGitHubProfile = false;
 
       noteButton.addEventListener("click", () => {
         learningNote.textContent = learningNotes[noteIndex];
@@ -157,8 +181,14 @@
 
       function addRemoveHandler(button) {
         button.addEventListener("click", () => {
-          button.closest("li").remove();
+          const item = button.closest("li");
+          const nextItem = item.nextElementSibling;
+          const previousItem = item.previousElementSibling;
+          item.remove();
           updateTopicStatus(" Topic removed.");
+          const nextRemoveButton = nextItem?.querySelector(".remove-topic");
+          const previousRemoveButton = previousItem?.querySelector(".remove-topic");
+          (nextRemoveButton || previousRemoveButton || topicInput).focus();
         });
       }
 
@@ -183,6 +213,39 @@
         topicInput.value = "";
         updateTopicStatus(" Topic added.");
         topicInput.focus();
+      });
+
+      githubProfileButton.addEventListener("click", async () => {
+        if (isLoadingGitHubProfile) return;
+        isLoadingGitHubProfile = true;
+        githubProfileButton.setAttribute("aria-busy", "true");
+        githubProfileButton.textContent = "Loading profile...";
+        githubProfileStatus.textContent = "Fetching the latest public profile.";
+
+        try {
+          const response = await fetch("https://api.github.com/users/castrogriffin18-dev", {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+          if (!response.ok) throw new Error("GitHub profile request failed.");
+
+          const profile = await response.json();
+          document.getElementById("github-profile-avatar").src = profile.avatar_url;
+          document.getElementById("github-profile-name").textContent = profile.name || profile.login;
+          document.getElementById("github-profile-login").textContent = `@${profile.login}`;
+          document.getElementById("github-profile-repositories").textContent = `${profile.public_repos} public repositories`;
+          document.getElementById("github-profile-bio").textContent = profile.bio || "No profile bio has been added.";
+          const profileLink = document.getElementById("github-profile-link");
+          profileLink.href = profile.html_url;
+          githubProfileCard.hidden = false;
+          githubProfileStatus.textContent = "GitHub profile loaded.";
+        } catch {
+          githubProfileCard.hidden = true;
+          githubProfileStatus.textContent = "Could not load the GitHub profile. Check your connection and try again.";
+        } finally {
+          isLoadingGitHubProfile = false;
+          githubProfileButton.removeAttribute("aria-busy");
+          githubProfileButton.textContent = "Load GitHub profile";
+        }
       });
 
       function showError(field) {

@@ -455,6 +455,70 @@ textarea:focus-visible {
   font-size: 14px;
 }
 
+.github-section {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.github-section h2 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(28px, 6vw, 40px);
+}
+
+.github-description,
+.github-status {
+  color: var(--color-muted);
+}
+
+.github-section .button-link {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.github-profile-card {
+  display: flex;
+  max-width: 560px;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.github-profile-card[hidden] {
+  display: none;
+}
+
+.github-avatar {
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  object-fit: cover;
+}
+
+.github-profile-card h3 {
+  margin-bottom: 4px;
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.github-profile-card p {
+  margin-bottom: 6px;
+  color: var(--color-muted);
+}
+
+.github-profile-card .text-link {
+  display: inline-block;
+  margin-top: 4px;
+}
+
 .contact-section {
   display: grid;
   gap: var(--space-4);
@@ -691,6 +755,13 @@ textarea:focus-visible {
   .contact-section {
     grid-template-columns: 0.8fr 1.2fr;
     gap: var(--space-6);
+  }
+
+  .github-section {
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-8);
   }
 }
 
