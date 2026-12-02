@@ -49,6 +49,37 @@
         </section>
       </div>
 
+      <section class="learning-lab" aria-labelledby="learning-heading">
+        <div class="learning-lab-copy">
+          <p class="eyebrow">A little interactivity</p>
+          <h2 id="learning-heading">What’s on my learning list?</h2>
+          <p>Try the controls to see what I’m exploring and add a topic of your own.</p>
+          <button class="button-link" id="note-button" type="button">Show a learning note</button>
+          <p class="learning-note" id="learning-note" role="status" aria-live="polite">There’s always something new to try.</p>
+        </div>
+
+        <div class="learning-tools">
+          <div class="form-field">
+            <label for="topic-preview-input">Preview a topic</label>
+            <input id="topic-preview-input" type="text" maxlength="60" placeholder="Try typing a topic" />
+            <p class="live-preview" id="topic-preview" aria-live="polite">Your next topic will appear here.</p>
+          </div>
+
+          <form class="topic-form" id="topic-form">
+            <label for="topic-input">Add to my list</label>
+            <div class="topic-entry">
+              <input id="topic-input" name="topic" type="text" maxlength="60" required />
+              <button class="button-link" type="submit">Add topic</button>
+            </div>
+          </form>
+          <ul class="topic-list" id="topic-list" aria-label="Learning topics">
+            <li><span>JavaScript events</span><button class="remove-topic" type="button" aria-label="Remove JavaScript events">Remove</button></li>
+            <li><span>Accessible forms</span><button class="remove-topic" type="button" aria-label="Remove Accessible forms">Remove</button></li>
+          </ul>
+          <p class="topic-status" id="topic-status" role="status" aria-live="polite">2 topics on the list.</p>
+        </div>
+      </section>
+
       <section class="contact-section" aria-labelledby="contact-heading">
         <div class="contact-heading">
           <p class="eyebrow">Say hello</p>
@@ -93,6 +124,66 @@
     <script>
       const form = document.querySelector(".contact-form");
       const status = form.querySelector(".form-status");
+      const noteButton = document.getElementById("note-button");
+      const learningNote = document.getElementById("learning-note");
+      const learningNotes = [
+        "Small details can make a page easier for everyone to use.",
+        "The best way to learn JavaScript is to make something respond.",
+        "A clear interface starts with knowing what someone needs to do."
+      ];
+      const topicPreviewInput = document.getElementById("topic-preview-input");
+      const topicPreview = document.getElementById("topic-preview");
+      const topicForm = document.getElementById("topic-form");
+      const topicInput = document.getElementById("topic-input");
+      const topicList = document.getElementById("topic-list");
+      const topicStatus = document.getElementById("topic-status");
+      let noteIndex = 0;
+
+      noteButton.addEventListener("click", () => {
+        learningNote.textContent = learningNotes[noteIndex];
+        noteIndex = (noteIndex + 1) % learningNotes.length;
+      });
+
+      topicPreviewInput.addEventListener("input", () => {
+        const topic = topicPreviewInput.value.trim();
+        topicPreview.textContent = topic ? `I’m exploring: ${topic}` : "Your next topic will appear here.";
+        topicPreview.classList.toggle("live-preview--active", topic.length > 0);
+      });
+
+      function updateTopicStatus(message) {
+        const count = topicList.children.length;
+        topicStatus.textContent = `${count} ${count === 1 ? "topic" : "topics"} on the list.${message}`;
+      }
+
+      function addRemoveHandler(button) {
+        button.addEventListener("click", () => {
+          button.closest("li").remove();
+          updateTopicStatus(" Topic removed.");
+        });
+      }
+
+      topicList.querySelectorAll(".remove-topic").forEach(addRemoveHandler);
+
+      topicForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const topic = topicInput.value.trim();
+        if (!topic) return;
+
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        const removeButton = document.createElement("button");
+        label.textContent = topic;
+        removeButton.className = "remove-topic";
+        removeButton.type = "button";
+        removeButton.textContent = "Remove";
+        removeButton.setAttribute("aria-label", `Remove ${topic}`);
+        addRemoveHandler(removeButton);
+        item.append(label, removeButton);
+        topicList.appendChild(item);
+        topicInput.value = "";
+        updateTopicStatus(" Topic added.");
+        topicInput.focus();
+      });
 
       function showError(field) {
         const error = document.getElementById(`${field.id.replace("contact-", "")}-error`);
