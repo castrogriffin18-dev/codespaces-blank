@@ -107,7 +107,7 @@
           <p class="contact-copy">Fields marked required must be completed. This demo form is not connected to a message service yet.</p>
         </div>
 
-        <form class="contact-form">
+        <form class="contact-form" novalidate>
           <fieldset>
             <legend>Your contact details</legend>
             <div class="form-field">
@@ -115,6 +115,13 @@
               <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-hint" />
               <p class="field-hint" id="name-hint">Enter your name.</p>
               <p class="form-error" id="name-error" hidden aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="contact-subject">Subject <span>(required)</span></label>
+              <input id="contact-subject" name="subject" type="text" maxlength="120" required aria-describedby="subject-hint" />
+              <p class="field-hint" id="subject-hint">Add a short subject for your message.</p>
+              <p class="form-error" id="subject-error" hidden aria-live="polite"></p>
             </div>
 
             <div class="form-field">
@@ -248,9 +255,9 @@
         }
       });
 
-      function showError(field) {
+      function showError(field, message) {
         const error = document.getElementById(`${field.id.replace("contact-", "")}-error`);
-        error.textContent = field.validationMessage;
+        error.textContent = message;
         error.hidden = false;
         field.setAttribute("aria-describedby", `${field.id.replace("contact-", "")}-hint ${error.id}`);
         field.setAttribute("aria-invalid", "true");
@@ -264,23 +271,40 @@
         field.removeAttribute("aria-invalid");
       }
 
-      let submitted = false;
+      function validateField(field) {
+        if (field.required && !field.value.trim()) {
+          showError(field, "This field is required.");
+          return false;
+        }
 
-      form.addEventListener("invalid", (event) => {
-        submitted = true;
-        showError(event.target);
-      }, true);
+        if (field.type === "email" && !field.validity.valid) {
+          showError(field, "Enter a valid email address, such as name@example.com.");
+          return false;
+        }
+
+        clearError(field);
+        return true;
+      }
 
       form.addEventListener("input", (event) => {
-        if (event.target.validity.valid) {
-          clearError(event.target);
-        } else if (submitted) {
-          showError(event.target);
-        }
+        if (!event.target.matches("input, textarea")) return;
+        clearError(event.target);
+        status.textContent = "";
       });
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
+        let isValid = true;
+        form.querySelectorAll("[required]").forEach((field) => {
+          if (!validateField(field)) isValid = false;
+        });
+
+        if (!isValid) {
+          status.textContent = "Please correct the highlighted fields.";
+          form.querySelector('[aria-invalid="true"]')?.focus();
+          return;
+        }
+
         status.textContent = "Your message passed validation, but this demo form is not connected to a message service yet.";
       });
     </script>
